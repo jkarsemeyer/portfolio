@@ -344,7 +344,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--gutter) 64px; font-fam
   <section class="cue" id="work" data-cue="Work">
     <div class="band" id="band">
       <div class="head">
-        <p class="slate"><b>Work</b><span class="draft">Draft copy</span></p>
+        <p class="slate"><b>Work</b></p>
         <h2>Selected <em>work</em></h2>
       </div>
       <div class="cap">
@@ -390,7 +390,8 @@ footer { position: relative; z-index: 1; padding: 0 var(--gutter) 64px; font-fam
     <p class="lede">If there is something to make, I would like to hear about it.</p>
     <p class="links">
       <a href="https://github.com/jkarsemeyer">github.com/jkarsemeyer</a>
-      <span class="fog">Email: to add</span>
+      <a href="mailto:hello@jacobkarsemeijer.com">hello@jacobkarsemeijer.com</a>
+      <a href="https://www.linkedin.com/in/jkarsemeyer/">LinkedIn</a>
     </p>
     <p class="ctl"><button class="btn cvbtn" type="button" data-cv>The hard numbers <b>&rarr;</b></button></p>
   </section>
@@ -403,7 +404,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--gutter) 64px; font-fam
   <button class="btn" id="dX" type="button">Close</button>
   <div id="dMedia"><canvas id="dArt" width="920" height="400"></canvas><img id="dImg" alt="" hidden><video id="dVid" muted loop playsinline hidden></video></div>
   <div class="body">
-    <p class="slate"><b id="dN"></b><span id="dR"></span><span class="draft" id="dTag">Placeholder content</span></p>
+    <p class="slate"><b id="dN"></b><span id="dR"></span><span class="draft" id="dTag" hidden></span></p>
     <h3 id="dT"></h3>
     <p class="lede" id="dD"></p>
     <dl class="facts">
@@ -481,7 +482,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--gutter) 64px; font-fam
   <div class="tc"><span class="rec">●</span> <b id="tc">00:00:00:00</b> &nbsp; <span id="cueName">Intro</span></div>
   <div class="right">
     <button class="btn" id="tuneBtn" type="button" aria-expanded="false" aria-controls="tune">Tune</button>
-    <span id="ver">v0.28</span>
+    <span id="ver">v0.29</span>
   </div>
 </div>
 
@@ -805,30 +806,26 @@ void main() {
 
 /* ------------------------------------------------------------------ content
    Everything the Work carousel shows lives here. Edit this block to change it. */
-const PH = {
-  brief: 'Placeholder. Two or three sentences on what the client needed and why it was hard.',
-  built: 'Placeholder. What the team made, and the part you led.',
-  out: 'Placeholder. What changed once it shipped: a number, a quote or a result.'
-};
-const slot = (n, c) => ({ n, title: 'Open slot', role: 'To come', client: 'To add', year: 'To add', motif: 3, c: [c, '#071219', '#9db0b4'], blurb: 'A client case study goes here.', ...PH });
 const CONTENT = {
   work: [
-    { n: '01', title: 'Pulse', role: 'Product and build', client: 'Array of Stars', year: 'To add', motif: 1, c: ['#23323a', '#0a171d', '#ffb45e'],
-      blurb: 'The operations platform an agency runs on: time, tickets, schedules, approvals.', ...PH },
-    { n: '02', title: 'Medal of Honor: Above and Beyond', short: 'Medal of Honor', role: 'To add', client: 'Oculus, to confirm', year: '2020, to confirm', motif: 4, c: ['#3b2f1c', '#0d0b08', '#ffb45e'],
+    { n: '01', title: 'Pulse', role: 'Planned, designed and built solo', client: 'Array of Stars', year: '2026', motif: 1, c: ['#23323a', '#0a171d', '#ffb45e'],
+      blurb: 'An agency operating system: one place to run every project and every person, from first lead to launch and beyond.',
+      brief: 'Build an operating system for the agency that tracks projects and teams from lead to launch and beyond, so the whole studio works from one source of truth instead of a stack of disconnected tools.',
+      built: 'I took Pulse end to end on my own: planning, design, build and rollout. It is the agency\u2019s central hub for time tracking, resourcing, task management, approvals and project health, with a Slack bot and a Claude connector so people can use it where they already work.',
+      out: 'Pulse is now the hub the whole team uses every day. Hours, schedules, tasks and the health of every project live in one place, and leadership can see problems while there is still time to fix them.' },
+    { n: '02', title: 'Medal of Honor: Above and Beyond', short: 'Medal of Honor', role: 'Senior Producer, Jam3', client: 'Oculus and EA', year: '2020', motif: 4, c: ['#3b2f1c', '#0d0b08', '#ffb45e'],
       img: 'img/moh.jpg', alt: 'Home screen of the Medal of Honor: Above and Beyond site',
-      tag: 'Draft from public pages',
       blurb: 'An immersive 360\u00b0 site for Respawn Entertainment\u2019s VR game, built to carry the feel of VR onto a flat screen.',
       brief: 'The game is VR only, so most people could not try it for themselves. The site had to give anyone with a browser a sense of what being inside it is like.',
-      built: 'A 360\u00b0 web experience that puts you in the role of an OSS agent during the Second World War. Your part in it: to add.',
-      out: 'Featured on Awwwards and on The FWA. Award levels and dates: to confirm.',
+      built: 'A 360\u00b0 web experience that puts you in the role of an OSS agent during the Second World War. I produced it at Jam3 with a team of 10 in three months, managing several tiers of client stakeholders across Oculus and EA, each with different and sometimes competing priorities, to land a complex, intricate launch.',
+      out: 'Site of the Year and People\u2019s Choice at The FWA, the first project in FWA history to win both. Also recognized on Awwwards.',
       links: [['Awwwards', 'https://www.awwwards.com/sites/medal-of-honor-above-beyond'], ['The FWA', 'https://legacy.thefwa.com/cases/medal-of-honor-above-and-beyond-p2']] },
-    { n: '03', title: 'NVRSE', role: 'Producer lead', client: 'F1: The Exhibition, among others', year: 'To add', motif: 0, c: ['#0c3b4a', '#062028', '#ff5a36'],
-      img: 'img/nvrse.jpg', alt: 'Phones running the NVRSE guide, laid out on the floor of F1: The Exhibition', tag: 'Draft from nvrse.com',
+    { n: '03', title: 'NVRSE', role: 'Lead Producer', client: 'Array of Stars product', year: '2025', motif: 0, c: ['#0c3b4a', '#062028', '#ff5a36'],
+      img: 'img/nvrse.jpg', alt: 'Phones running the NVRSE guide, laid out on an exhibition floor',
       blurb: 'A visitor engagement platform for museums, exhibitions and live events. Guests use their own phones in place of rented audio guides.',
       brief: 'Venues rent out hardware audio guides, and the visit ends at the exit. NVRSE set out to replace the hardware with the phone already in a guest\u2019s pocket.',
-      built: 'One platform for audio tours, digital guides, ticketing links and audience analytics, run from a console called NVRSE Studio. Tune-In Audio lets a guest tune their phone to the sound for a screen, like a radio.',
-      out: 'Tune-In Audio launched at F1: The Exhibition, replacing the hardware guides there. Your part and the numbers: to add.',
+      built: 'One platform for audio tours, digital guides, ticketing links and audience analytics, run from a console called NVRSE Studio. Tune-In Audio lets a guest tune their phone to the sound for a screen, like a radio. As lead producer I run the team, the client relationships, and the on-site installation and launch at live events.',
+      out: 'More than 100,000 users in the first four months after launch, at major venues and live events.',
       links: [['nvrse.com', 'https://nvrse.com/']] }
   ],
   workshop: [
@@ -933,7 +930,6 @@ function drawArt(cv, it) {
   }
   g.globalAlpha = 0.7; g.fillStyle = '#ece6d8';
   g.font = '500 ' + Math.round(W / 34) + 'px "DM Mono", ui-monospace, monospace';
-  g.fillText('PLACEHOLDER ART', W * 0.05, H * 0.1);
   g.globalAlpha = 1;
 }
 
@@ -973,7 +969,7 @@ function fillDetail(i) {                           // put one project's case stu
   else drawArt(art, it);
   $('dN').textContent = it.n; $('dR').textContent = it.role; $('dT').textContent = it.title; $('dD').textContent = it.blurb;
   $('dClient').textContent = it.client; $('dYear').textContent = it.year; $('dRole').textContent = it.role;
-  $('dTag').textContent = it.tag || 'Placeholder content';
+  $('dTag').textContent = it.tag || ''; $('dTag').hidden = !it.tag;
   const dl = $('dLinks'); dl.textContent = '';
   (it.links || []).forEach(([label, url]) => { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label + ' \u2197'; dl.appendChild(a); });
   $('dBrief').textContent = it.brief; $('dBuilt').textContent = it.built; $('dOut').textContent = it.out;
