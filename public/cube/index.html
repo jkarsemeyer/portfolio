@@ -10,7 +10,7 @@
   --bg:#ECEEF1; --surface:#F7F8FA; --raised:#FFFFFF; --ink:#151820; --muted:#5B6270; --faint:#8A919C; --line:#D5D9E0; --line-2:#E3E6EB;
   --accent:#8F6410; --accent-soft:#F1E6CF; --accent-ink:#FFFFFF;
   --mW:#E8DDBB; --mWi:#3B3320; --mU:#2B6CB0; --mB:#2E2A2B; --mR:#C43D2B; --mG:#2D7A4C; --mM:#C49A22; --mA:#8F99A5; --mL:#8A6B4A; --mC:#B7BDC6;
-  --real:#2D7A4C; --proxy:#B5502A; --unknown:#6C62A8; --need:#C0392B;
+  --real:#2D7A4C; --proxy:#B5502A; --unknown:#6C62A8; --need:#C0392B; --incoming:#1F7A8C;
   --shadow:0 1px 2px rgba(20,24,32,.08),0 6px 18px rgba(20,24,32,.10);
   --shadow-lg:0 20px 60px rgba(10,14,22,.28);
   --scrim:rgba(14,17,24,.42);
@@ -24,13 +24,13 @@
   --bg:#0F1116; --surface:#161920; --raised:#1D212A; --ink:#E7E9EE; --muted:#9BA3B0; --faint:#6F7784; --line:#2A2F3A; --line-2:#22262F;
   --accent:#D9A84A; --accent-soft:#3A2E17; --accent-ink:#1A1408;
   --mW:#DCD0A8; --mWi:#2C2615; --mU:#4C8DD6; --mB:#8C8486; --mR:#E0614E; --mG:#4FA673; --mM:#D9B23F; --mA:#9AA4B1; --mL:#A68562; --mC:#7E8590;
-  --real:#56B07D; --proxy:#E07A4F; --unknown:#9A90D8; --need:#E86A5B;
+  --real:#56B07D; --proxy:#E07A4F; --unknown:#9A90D8; --need:#E86A5B; --incoming:#4DB6C9;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35); --scrim:rgba(4,6,10,.6); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F1116; --surface:#161920; --raised:#1D212A; --ink:#E7E9EE; --muted:#9BA3B0; --faint:#6F7784; --line:#2A2F3A; --line-2:#22262F;
   --accent:#D9A84A; --accent-soft:#3A2E17; --accent-ink:#1A1408;
   --mW:#DCD0A8; --mWi:#2C2615; --mU:#4C8DD6; --mB:#8C8486; --mR:#E0614E; --mG:#4FA673; --mM:#D9B23F; --mA:#9AA4B1; --mL:#A68562; --mC:#7E8590;
-  --real:#56B07D; --proxy:#E07A4F; --unknown:#9A90D8; --need:#E86A5B;
+  --real:#56B07D; --proxy:#E07A4F; --unknown:#9A90D8; --need:#E86A5B; --incoming:#4DB6C9;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35); --scrim:rgba(4,6,10,.6); color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -117,6 +117,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tag-status{position:absolute;left:6px;bottom:6px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:5px;color:#fff;background:var(--proxy);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .tag-status.need{background:var(--need)}
 .tag-status.unknown{background:var(--unknown)}
+.tag-status.incoming{background:var(--incoming)}
 .tag-status.stamp{background:var(--accent);color:var(--accent-ink)}
 .tag-foil{position:absolute;right:6px;bottom:6px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:5px;color:#1b1b1b;background:linear-gradient(110deg,#ffd6e0,#fff2b8,#c9ffd9,#c6e8ff,#e6d0ff);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .tile .meta{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font-size:12px;color:var(--muted);min-height:17px}
@@ -136,7 +137,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ms.sm{font-size:.7em}
 
 /* ---------- tables ---------- */
-.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--raised)}
+.tbl-wrap{overflow:auto;max-height:min(78vh,900px);overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--raised)}
+.tbl-wrap .sub{font-family:var(--f-mono);font-size:11px;color:var(--faint);margin-top:2px;white-space:nowrap}
+.tbl-wrap th:first-child{left:0;z-index:2}
+.tbl-wrap td:first-child{position:sticky;left:0;z-index:1;background:var(--raised)}
+.tbl-wrap tbody tr:hover td:first-child{background:var(--surface)}
+.tbl-wrap th{z-index:1}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th{position:sticky;top:0;background:var(--surface);text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
 th.r,td.r{text-align:right}
@@ -146,12 +152,13 @@ th[aria-sort="descending"]::after{content:" ↓";color:var(--accent)}
 td{padding:7px 10px;border-bottom:1px solid var(--line-2);vertical-align:middle;white-space:nowrap}
 tbody tr{cursor:pointer;transition:background .12s}
 tbody tr:hover{background:var(--surface)}
-.cellname{display:flex;align-items:center;gap:10px;min-width:220px}
+.cellname{display:flex;align-items:center;gap:10px;min-width:200px;max-width:280px;white-space:normal}
 .mini{width:30px;aspect-ratio:63/88;border-radius:3px;position:relative;overflow:hidden;flex:none;background:var(--line-2)}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
 .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--real)}
 .st.proxy::before{background:var(--proxy)} .st.need::before{background:var(--need)} .st.unknown::before{background:var(--unknown)}
 .st.stamp::before{background:var(--accent)}
+.st.incoming::before{background:var(--incoming)}
 .st.foil::before{background:conic-gradient(#ff9aa2,#ffe29a,#a2ffb5,#9ad7ff,#d3a2ff,#ff9aa2)}
 .code{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .dim{color:var(--faint)}
@@ -422,6 +429,10 @@ button.tcell[aria-pressed="true"] .showing{opacity:1}
   .ratings{grid-template-columns:repeat(2,minmax(0,1fr))}
   .combo-list{grid-template-columns:minmax(0,1fr)}
   .nav{display:none}
+  .tbl-wrap td,.tbl-wrap th{padding:6px 8px}
+  .cellname{min-width:132px;gap:8px}
+  .cellname .mini{width:24px}
+  .tbl-wrap .st{font-size:11.5px}
   .mnav{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
   .gal-panel{width:100%;max-height:none;height:100%;border-radius:0;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
   .gal-head{top:calc(-14px - env(safe-area-inset-top,0px))}
@@ -512,7 +523,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const CATS=[['W','White','--mW'],['U','Blue','--mU'],['B','Black','--mB'],['R','Red','--mR'],['G','Green','--mG'],['M','Multicolor','--mM'],['A','Colorless','--mA'],['L','Lands','--mL']];
 const CATNAME=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
 const CATVAR=Object.fromEntries(CATS.map(c=>[c[0],c[2]]));
-const STATUS=[['real','Real'],['foil','Foil'],['stamp','Promo stamped'],['unknown','Printing unknown'],['proxy','Proxy'],['needed','Needed']];
+const STATUS=[['real','Real'],['foil','Foil'],['stamp','Promo stamped'],['unknown','Printing unknown'],['incoming','Incoming from Ryan'],['proxy','Proxy'],['needed','Needed']];
 const TYPES=['Creature','Instant','Sorcery','Artifact','Enchantment','Planeswalker','Land','Battle'];
 const FIN={n:'Non-foil',f:'Foil',e:'Etched'};
 const P9D=new Set(['Black Lotus','Ancestral Recall','Time Walk','Timetwister','Mox Pearl','Mox Sapphire','Mox Jet','Mox Ruby','Mox Emerald','Tundra','Underground Sea','Badlands','Taiga','Savannah','Scrubland','Volcanic Island','Bayou','Plateau','Tropical Island']);
@@ -546,8 +557,8 @@ const symText=s=>esc(s).replace(/\{([^}]+)\}/g,(m,x)=>sym(x));
 
 /* ---------- derived ---------- */
 function stKey(c){ return c.st==='real'?(c.foil?'foil':'real'):c.st; }
-function stLabel(c){ return {real:'Real',foil:'Real · Foil',unknown:'Real · printing unknown',proxy:'Proxy',needed:'Needed'}[stKey(c)]+(c.stamp?' · '+c.stamp:''); }
-function ownVal(c){ if(c.st==='real') return c.owned?.cad ?? null; if(c.st==='unknown') return c.cheap?.cad ?? null; return null; }
+function stLabel(c){ return {real:'Real',foil:'Real · Foil',unknown:'Real · printing unknown',incoming:'Incoming from Ryan',proxy:'Proxy',needed:'Needed'}[stKey(c)]+(c.stamp?' · '+c.stamp:''); }
+function ownVal(c){ if(c.st==='real') return c.owned?.cad ?? null; if(c.st==='incoming') return c.owned?.cad ?? c.cheap?.cad ?? null; if(c.st==='unknown') return c.cheap?.cad ?? null; return null; }
 function pById(c,id){ return c.prints.find(p=>p.id===id); }
 function pLabel(c,ref){ if(!ref) return '—'; const p=pById(c,ref.id); return p?`${p.set} ${p.cn}`:'—'; }
 
@@ -612,7 +623,7 @@ function compute(){ list=C.filter(matches).sort(SORTS[sortKey]); }
 let tiles=[], heads={};
 function tileHTML(c){
   const k=stKey(c);
-  const tag=k==='proxy'?'<span class="tag-status">Proxy</span>':k==='needed'?'<span class="tag-status need">Needed</span>':'';
+  const tag=k==='proxy'?'<span class="tag-status">Proxy</span>':k==='needed'?'<span class="tag-status need">Needed</span>':k==='incoming'?'<span class="tag-status incoming" title="Incoming from Ryan">Incoming</span>':'';
   const foil=(c.foil?'<span class="tag-foil">Foil</span>':'')+(c.stamp?`<span class="tag-status stamp" title="${esc(c.stamp)} printing">${c.stamp==='Prerelease'||c.stamp==='Date stamp'?'Dated':'Stamped'}</span>`:'');
   const v=ownVal(c); const pr=c.st==='proxy'||c.st==='needed'?`<span class="pr num dim">${money(c.cheap?.cad)}</span>`:`<span class="pr num">${money(v)}</span>`;
   return `<div class="card ${c.foil?'foil':''} ${k==='proxy'?'proxy':''}"><div class="${artCls(c)}" style="${artStyle(c)}"></div>${tag}${foil}</div><div class="meta"><span class="nm">${esc(c.n.split(' // ')[0])}</span>${pr}</div>`;
@@ -680,7 +691,7 @@ function renderCollection(){
   const rows=list.slice();
   const key={name:c=>c.n,st:c=>stKey(c),own:c=>ownVal(c)??-1,best:c=>c.best?.cad??-1,cheap:c=>c.cheap?.cad??-1,elo:c=>c.elo??0,color:null};
   if(colSort.k!=='color'){ const f=key[colSort.k]; rows.sort((a,b)=>{const x=f(a),y=f(b); return (typeof x==='string'?x.localeCompare(y):x-y)*colSort.d;}); }
-  const real=C.filter(c=>c.st==='real'||c.st==='unknown'), prox=C.filter(c=>c.st==='proxy'||c.st==='needed');
+  const real=C.filter(c=>c.st==='real'||c.st==='unknown'), prox=C.filter(c=>c.st==='proxy'||c.st==='needed'), inc=C.filter(c=>c.st==='incoming');
   const ownTot=real.reduce((a,c)=>a+(ownVal(c)||0),0);
   const bestTot=C.reduce((a,c)=>a+(c.best?.cad||0),0), cheapTot=prox.reduce((a,c)=>a+(c.cheap?.cad||0),0);
   const proxNo=prox.filter(c=>!isP9D(c)), cheapNo=proxNo.reduce((a,c)=>a+(c.cheap?.cad||0),0);
@@ -690,8 +701,8 @@ function renderCollection(){
   el.innerHTML=`
   <div class="kpis">
     <div class="kpi"><div class="l">Real cards</div><div class="v">${real.length}<span class="dim" style="font-size:15px"> / ${C.length}</span></div>
-      <div class="meter"><i style="width:${pct}%;background:var(--real)"></i><i style="width:${100-pct}%;background:var(--proxy)"></i></div>
-      <div class="s">${prox.length} proxies or needed · ${C.filter(c=>c.foil).length} foils</div></div>
+      <div class="meter"><i style="width:${pct}%;background:var(--real)"></i><i style="width:${inc.length/C.length*100}%;background:var(--incoming)"></i><i style="width:${prox.length/C.length*100}%;background:var(--proxy)"></i></div>
+      <div class="s">${inc.length?`${inc.length} incoming from Ryan · `:''}${prox.length} proxies or needed · ${C.filter(c=>c.foil).length} foils</div></div>
     <div class="kpi"><div class="l">Your copies are worth</div><div class="v">${money(ownTot)}</div><div class="s">${C.filter(c=>c.st==='unknown').length} unknown printings counted at cheapest</div></div>
     <div class="kpi"><div class="l">Finish the cube</div><div class="v">${money(cheapTot)}</div><div class="s">Cheapest printing of every proxy</div>
       <div class="kpi-sub"><div class="l">Without Power 9 &amp; duals</div><div class="v2">${money(cheapNo)}</div><div class="s">${proxNo.length} cards · ${prox.length-proxNo.length} left as proxies</div></div></div>
@@ -699,14 +710,13 @@ function renderCollection(){
   </div>
   <div class="rhead"><div class="count">${rows.length}<span>cards${rows.length<C.length?' match your filters':''}</span></div><div class="active-filters">${$('#activeF').innerHTML}</div></div>
   <div class="tbl-wrap"><table>
-    <thead><tr>${th('name','Card')}${th('st','Status')}<th>Your printing</th>${th('own','Your copy','r')}<th>Best printing</th>${th('best','Best','r')}<th>Cheapest</th>${th('cheap','Cheapest','r')}${th('elo','Rating','r')}</tr></thead>
+    <thead><tr>${th('name','Card')}${th('st','Status')}${th('own','Your copy','r')}${th('best','Best printing','r')}${th('cheap','Cheapest','r')}${th('elo','Rating','r')}</tr></thead>
     <tbody>${rows.map(c=>{const k=stKey(c);const op=c.owned?pById(c,c.owned.id):null;const bp=c.best?pById(c,c.best.id):null;const cp=c.cheap?pById(c,c.cheap.id):null;
       return `<tr data-open="${c.i}"><td><div class="cellname"><div class="mini">${artHTML(c)}</div><div><div style="font-weight:600">${esc(c.n)}</div><div class="dim" style="font-size:12px">${mana(c.mc)}</div></div></div></td>
-      <td><span class="st ${k==='needed'?'need':k}">${stLabel(c).replace('Real · ','')}</span>${c.stamp?` <span class="dim">· ${esc(c.stamp)}</span>`:''}</td>
-      <td>${op?`<span class="code">${op.set} ${op.cn}</span> <span class="dim">${esc(op.t)}</span>`:`<span class="dim">${esc(c.raw||'—')}</span>`}</td>
-      <td class="r num">${money(ownVal(c))}${c.st==='unknown'?' <span class="dim">est.</span>':''}</td>
-      <td>${bp?`<span class="code">${bp.set} ${bp.cn}</span> <span class="dim">${esc(bp.t)}</span>`:'—'}</td><td class="r num">${money(c.best?.cad)}</td>
-      <td>${cp?`<span class="code">${cp.set} ${cp.cn}</span>`:'—'}</td><td class="r num">${money(c.cheap?.cad)}</td>
+      <td><span class="st ${k==='needed'?'need':k}">${stLabel(c).replace('Real · ','').replace(' from Ryan','').replace('printing unknown','Unknown printing').split(' · ')[0]}</span>${c.stamp?`<div class="sub">${esc(c.stamp)}</div>`:c.st==='incoming'?'<div class="sub">from Ryan</div>':''}</td>
+      <td class="r"><div class="num">${c.st==='proxy'||c.st==='needed'?'—':money(ownVal(c))}${c.st==='unknown'||(c.st==='incoming'&&!op)?' <span class="dim">est.</span>':''}</div><div class="sub" title="${op?esc(op.sn+' · '+op.t):''}">${op?`${op.set} ${op.cn}`:c.st==='proxy'?'Proxy':c.st==='needed'?'Needed':'Not recorded'}</div></td>
+      <td class="r"><div class="num">${money(c.best?.cad)}</div><div class="sub" title="${bp?esc(bp.sn+' · '+bp.t):''}">${bp?`${bp.set} ${bp.cn}`:'—'}</div></td>
+      <td class="r"><div class="num">${money(c.cheap?.cad)}</div><div class="sub" title="${cp?esc(cp.sn):''}">${cp?`${cp.set} ${cp.cn}`:'—'}</div></td>
       <td class="r num">${c.elo??'—'}</td></tr>`}).join('')}</tbody></table></div>`;
   $$('[data-cs]',el).forEach(h=>h.addEventListener('click',()=>{ const k=h.dataset.cs; colSort=colSort.k===k?{k,d:-colSort.d}:{k,d:k==='name'?1:-1}; renderCollection(); }));
 }
@@ -722,7 +732,7 @@ function renderUpgrades(){
   const cand=upHide?allProx.filter(c=>!isP9D(c)):allProx;
   const totNo=allProx.filter(c=>!isP9D(c)).reduce((a,c)=>a+val(c),0), totAll=allProx.reduce((a,c)=>a+val(c),0);
   const prox=cand.slice().sort((a,b)=>upOrder==='desc'?val(b)-val(a):val(a)-val(b));
-  const realNow=C.filter(c=>c.st==='real'||c.st==='unknown').length;
+  const realNow=C.filter(c=>c.st==='real'||c.st==='unknown'||c.st==='incoming').length;
   const treat=C.filter(c=>c.st==='real'&&c.owned?.cad!=null&&c.best&&!c.best_flag&&c.best.id!==c.owned.id&&c.best.cad-c.owned.cad>1).sort((a,b)=>(b.best.cad-b.owned.cad)-(a.best.cad-a.owned.cad));
   const row=c=>{ const p=c[upBasis]?pById(c,c[upBasis].id):null; return `<tr data-open="${c.i}" data-v="${val(c)}"><td><div class="cellname"><div class="mini">${artHTML(c)}</div><div><div style="font-weight:600">${esc(c.n)}</div><div class="dim" style="font-size:12px">${CATNAME[c.cat]}${c.flag?' · '+esc(c.flag):''}</div></div></div></td>
     <td>${p?`<span class="code">${p.set} ${p.cn}</span> <span class="dim">${esc(p.t)} · ${FIN[c[upBasis].fin]}</span>`:'—'}</td><td class="r num" style="font-weight:600">${money(c[upBasis]?.cad)}</td>
@@ -736,7 +746,7 @@ function renderUpgrades(){
   const tToCap=t=>{ if(t>=1000) return Infinity; const v=lo*Math.pow(hi/lo,t/1000); return v<10?Math.round(v*4)/4:v<100?Math.round(v):Math.round(v/5)*5; };
   $('#v-upgrades').innerHTML=`
   <div class="kpis">
-    <div class="kpi"><div class="l">Proxies &amp; needed</div><div class="v">${allProx.length}</div><div class="s">${allProx.filter(c=>c.st==='needed').length} needed outright · ${realNow} of ${C.length} real now</div></div>
+    <div class="kpi"><div class="l">Proxies &amp; needed</div><div class="v">${allProx.length}</div><div class="s">${allProx.filter(c=>c.st==='needed').length} needed outright · ${realNow} of ${C.length} real or incoming</div></div>
     <div class="kpi"><div class="l">Replace all (${upBasis==='cheap'?'cheapest':'best'})</div><div class="v">${money(totAll)}</div><div class="s">TCGplayer market, in CAD</div>
       <div class="kpi-sub"><div class="l">Without Power 9 &amp; duals</div><div class="v2">${money(totNo)}</div></div></div>
     <div class="kpi planner-kpi" style="grid-column:span 2"><div class="l">Your plan</div>
@@ -863,8 +873,8 @@ function renderStats(){
   $('#v-stats').innerHTML=`
   <div class="sec-h" style="margin-bottom:16px"><h2>Cube stats</h2><p>${L.length<C.length?`Showing ${L.length} cards that match your search and filters.`:`All ${C.length} cards.`} Average mana value of nonland cards: <b class="num">${avg}</b>.</p></div>
   <div class="stat-grid">
-    <div class="panel"><h3>Real vs proxy by color</h3><div class="bars">${groups.map(([k,cs])=>{const r=cs.filter(c=>c.st==='real'||c.st==='unknown').length;return `<div class="bar"><span>${CATNAME[k]}</span><div class="track"><i style="width:${r/maxN*100}%;background:var(--real)"></i><i style="width:${(cs.length-r)/maxN*100}%;background:var(--proxy)"></i></div><span class="v">${r}/${cs.length}</span></div>`}).join('')}</div>
-      <div class="legend"><span><i style="background:var(--real)"></i>Real</span><span><i style="background:var(--proxy)"></i>Proxy or needed</span></div></div>
+    <div class="panel"><h3>Real vs proxy by color</h3><div class="bars">${groups.map(([k,cs])=>{const r=cs.filter(c=>c.st==='real'||c.st==='unknown').length, n=cs.filter(c=>c.st==='incoming').length;return `<div class="bar"><span>${CATNAME[k]}</span><div class="track"><i style="width:${r/maxN*100}%;background:var(--real)"></i><i style="width:${n/maxN*100}%;background:var(--incoming)"></i><i style="width:${(cs.length-r-n)/maxN*100}%;background:var(--proxy)"></i></div><span class="v">${r}${n?`+${n}`:''}/${cs.length}</span></div>`}).join('')}</div>
+      <div class="legend"><span><i style="background:var(--real)"></i>Real</span><span><i style="background:var(--incoming)"></i>Incoming from Ryan</span><span><i style="background:var(--proxy)"></i>Proxy or needed</span></div></div>
     <div class="panel"><h3>Mana curve (nonland)</h3><div class="curve">${curve.map((a,n)=>{const s=a.reduce((x,y)=>x+y,0);return `<div class="col"><div class="ctop">${s}</div>${a.map((v,ci)=>v?`<i title="${CATS[ci][1]}: ${v}" style="height:${v/cmax*100}%;background:var(${CATS[ci][2]})"></i>`:'').reverse().join('')}<div class="lbl">${n===7?'7+':n}</div></div>`}).join('')}</div>
       <div class="legend">${CATS.slice(0,7).map(([k,n,v])=>`<span><i style="background:var(${v})"></i>${n}</span>`).join('')}</div></div>
     <div class="panel"><h3>Value of your copies by color</h3><div class="bars">${val.map(([k,v])=>`<div class="bar"><span>${CATNAME[k]}</span><div class="track"><i style="width:${v/vmax*100}%;background:var(${CATVAR[k]})"></i></div><span class="v">${money(v)}</span></div>`).join('')}</div></div>
@@ -943,8 +953,8 @@ function prefetchDetail(c){ if(!c||!c.disp||prefetched.has(c.disp)) return; pref
 function detailBg(c,key){ if(!c.dt||!key||c.dt[3][key]==null) return null; const [id,face]=key.split(':'); return `background-image:url(${scry(id,face)});background-size:100% 100%;background-position:center`; }
 let vSel='disp', backOn=false;
 function slotsFor(c){
-  const out=[]; const own=c.st==='real'?c.owned:null;
-  out.push({k:'disp',label:c.st==='real'||c.st==='unknown'?'Your copy':c.st==='proxy'?'Proxy of':'Cube printing',id:c.disp,ref:own,price:own?.cad??(c.st==='unknown'?null:null)});
+  const out=[]; const own=(c.st==='real'||c.st==='incoming')?c.owned:null;
+  out.push({k:'disp',label:c.st==='incoming'?'Incoming copy':c.st==='real'||c.st==='unknown'?'Your copy':c.st==='proxy'?'Proxy of':'Cube printing',id:c.disp,ref:own,price:own?.cad??(c.st==='unknown'?null:null)});
   if(c.best) out.push({k:'best',label:'Best',id:c.best.id,ref:c.best,price:c.best.cad});
   if(c.cheap) out.push({k:'cheap',label:'Cheapest',id:c.cheap.id,ref:c.cheap,price:c.cheap.cad});
   return out;
@@ -961,7 +971,7 @@ function renderSheet(c){
   const A=D.meta.archetypes||{}, E=Object.fromEntries(D.meta.effects);
   const ranked=C.filter(x=>x.elo).sort((a,b)=>b.elo-a.elo); const rank=c.elo?ranked.findIndex(x=>x.i===c.i)+1:null;
   const l=c.l17; const lOK=l&&l.games>=40&&l.gp!=null;
-  const ownedLine=c.st==='real'&&op?`${op.set} ${op.cn} · ${esc(op.t)} · ${FIN[c.owned.fin]}`:c.st==='unknown'?`Real copy, printing not recorded${c.raw?` (“${esc(c.raw)}”)`:''}`:c.st==='proxy'?`Proxy${c.raw&&c.raw.toLowerCase()!=='proxy'?` (${esc(c.raw)})`:''}`:'Not in your collection yet';
+  const ownedLine=c.st==='incoming'?`${op?`${op.set} ${op.cn} · ${esc(op.t)} · `:''}Incoming from Ryan`:c.st==='real'&&op?`${op.set} ${op.cn} · ${esc(op.t)} · ${FIN[c.owned.fin]}`:c.st==='unknown'?`Real copy, printing not recorded${c.raw?` (“${esc(c.raw)}”)`:''}`:c.st==='proxy'?`Proxy${c.raw&&c.raw.toLowerCase()!=='proxy'?` (${esc(c.raw)})`:''}`:'Not in your collection yet';
   const isFoilView=look?false:sel.k==='disp'?c.foil:(sel.ref?.fin==='f');
   const relIds=[...new Set([...(c.syn||[]),...(c.dw||[])])].slice(0,10);
   const ot=c.ot.split(' // ');
@@ -985,7 +995,7 @@ function renderSheet(c){
         <div class="tl">${mana(c.mc)}<span>${esc(c.tl)}</span>${c.pt?`<span class="mono">${c.pt}</span>`:''}${c.loy?`<span class="mono">Loyalty ${c.loy}</span>`:''}</div></div>
         <div class="nav"><span class="pos">${seqPos+1} of ${seq.length}</span><button class="icon-btn" id="prev" aria-label="Previous card">←</button><button class="icon-btn" id="next" aria-label="Next card">→</button></div></div>
       <div class="trio" role="group" aria-label="Choose which printing to show">
-        <button class="tcell" data-vs="disp" aria-pressed="${sel.k==='disp'}"><div class="k">${c.st==='proxy'?'Your proxy':c.st==='needed'?'Cube printing':'Your copy'}<span class="showing">Showing</span></div><div class="v">${c.st==='real'?money(c.owned?.cad):c.st==='unknown'?money(c.cheap?.cad):'—'}</div><div class="d">${c.st==='real'&&op?`${op.set} ${op.cn} · ${FIN[c.owned.fin]}${c.stamp?' · '+esc(c.stamp):''}`:c.st==='unknown'?'Printing unknown · est. at cheapest':(()=>{const dp=pById(c,c.disp);return dp?`Proxy of ${dp.set} ${dp.cn}`:'Proxy'})()}</div></button>
+        <button class="tcell" data-vs="disp" aria-pressed="${sel.k==='disp'}"><div class="k">${c.st==='proxy'?'Your proxy':c.st==='needed'?'Cube printing':c.st==='incoming'?'Incoming copy':'Your copy'}<span class="showing">Showing</span></div><div class="v">${c.st==='incoming'?money(c.owned?.cad):c.st==='real'?money(c.owned?.cad):c.st==='unknown'?money(c.cheap?.cad):'—'}</div><div class="d">${c.st==='incoming'?(op?`${op.set} ${op.cn} · from Ryan`:'From Ryan · printing not recorded'):c.st==='real'&&op?`${op.set} ${op.cn} · ${FIN[c.owned.fin]}${c.stamp?' · '+esc(c.stamp):''}`:c.st==='unknown'?'Printing unknown · est. at cheapest':(()=>{const dp=pById(c,c.disp);return dp?`Proxy of ${dp.set} ${dp.cn}`:'Proxy'})()}</div></button>
         <button class="tcell" data-vs="best" aria-pressed="${sel.k==='best'}" ${c.best?'':'disabled'}><div class="k">Best printing<span class="showing">Showing</span></div><div class="v">${money(c.best?.cad)}</div><div class="d" title="${esc(c.bestWhy)}">${bp?`${bp.set} ${bp.cn} · ${esc(bp.t)}`:'—'}</div></button>
         <button class="tcell" data-vs="cheap" aria-pressed="${sel.k==='cheap'}" ${c.cheap?'':'disabled'}><div class="k">Cheapest<span class="showing">Showing</span></div><div class="v">${money(c.cheap?.cad)}</div><div class="d">${cp?`${cp.set} ${cp.cn} · ${FIN[c.cheap.fin]}`:'—'}</div></button>
       </div>
