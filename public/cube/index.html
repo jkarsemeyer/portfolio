@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><base href="/cube/"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>The Cube</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -691,6 +691,17 @@ function renderGrid(animate){
 }
 
 /* ---------- views ---------- */
+const CU={
+  slug:n=>n.split(' // ')[0].toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),
+  view:v=>v==='cube'?'/cube/':'/cube/'+v,
+  card:i=>{ const c=byI[i]; return c?'/cube/card/'+CU.slug(c.n):'/cube/'; },
+  cur(){ const h=location.hash.slice(1); if(h) return h;
+    const p=decodeURIComponent(location.pathname.replace(/^\/cube\/?/,'').replace(/\/$/,''));
+    if(!p) return 'cube';
+    const m=/^card\/(.+)$/.exec(p);
+    if(m){ const c=Object.values(byI).find(c=>c&&CU.slug(c.n)===m[1]); return c?'card-'+c.i:'cube'; }
+    return p; }
+};
 const VIEWS=['cube','collection','upgrades','combos','stats','count','update'];
 function setView(v,push=true){
   if(!VIEWS.includes(v)) v='cube';
@@ -700,7 +711,7 @@ function setView(v,push=true){
   moveInd();
   $('#side').style.display=(v==='cube'||v==='collection')?'':'none';
   $('#layout').style.gridTemplateColumns=(v==='cube'||v==='collection')?'':'minmax(0,1fr)';
-  if(push&&location.hash.slice(1)!==v){ try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v} }
+  if(push&&(location.pathname!==CU.view(v)||location.hash)){ try{history.replaceState(null,'',CU.view(v))}catch(e){} }
   render(false);
   if(prev!==v&&!reduce) $('#v-'+v).animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:EASE});
   if(prev!==v) scrollTo({top:0});
@@ -1188,7 +1199,7 @@ function openCard(i,el){
   if(!wasOpen){ seq=seqFrom(i); seqPos=Math.max(0,seq.indexOf(i)); } else { const k=seq.indexOf(i); if(k>=0) seqPos=k; }
   const sh=$('#sheet'), sc=$('#scrim');
   renderSheet(c); sh.scrollTop=0; const info=$('#sheet .info'); if(info) info.scrollTop=0;
-  try{ history.replaceState(null,'','#card-'+i); }catch(e){}
+  try{ history.replaceState(null,'',CU.card(i)); }catch(e){}
   if(wasOpen){ if(!reduce) $('#sheet .info')?.animate([{opacity:0},{opacity:1}],{duration:220}); return; }
   lastSrc=el||null;
   sh.hidden=false; sc.hidden=false; document.documentElement.style.overflow='hidden';
@@ -1217,14 +1228,14 @@ function closeCard(){
   if(from&&to&&!reduce&&innerWidth>900) flyCard(byI[i],from,to,true);
   sh.classList.remove('on'); sc.classList.remove('on');
   setTimeout(()=>{ if(openIdx==null){ sh.hidden=true; sc.hidden=true; sh.innerHTML=''; document.documentElement.style.overflow=''; } },420);
-  try{ history.replaceState(null,'','#'+view); }catch(e){}
+  try{ history.replaceState(null,'',CU.view(view)); }catch(e){}
 }
 function step(d,swiped){
   if(openIdx==null) return; closeGallery();
   if(!seq.length){ seq=C.map(c=>c.i); seqPos=Math.max(0,seq.indexOf(openIdx)); }
   seqPos=(seqPos+d+seq.length)%seq.length; const n=byI[seq[seqPos]];
   openIdx=n.i; vSel='disp'; backOn=false; prefetchDetail(n); prefetchDetail(byI[seq[(seqPos+d+seq.length)%seq.length]]);
-  try{ history.replaceState(null,'','#card-'+n.i); }catch(e){}
+  try{ history.replaceState(null,'',CU.card(n.i)); }catch(e){}
   const swap=()=>{ renderSheet(n); $('#sheet').scrollTop=0; const inf=$('#sheet .info'); if(inf) inf.scrollTop=0;
     if(reduce) return; $('#big')?.animate([{transform:`translateX(${d*45}%) rotate(${d*6}deg)`,opacity:0},{transform:'none',opacity:1}],{duration:340,easing:EASE});
     inf?.animate([{opacity:0,transform:`translateX(${d*14}px)`},{opacity:1,transform:'none'}],{duration:260,easing:EASE}); };
@@ -1254,8 +1265,8 @@ $('#fdone').onclick=closeFilters; $('#scrim').addEventListener('click',closeFilt
 let qt; $('#q').addEventListener('input',e=>{ clearTimeout(qt); qt=setTimeout(()=>{ F.q=e.target.value.trim().toLowerCase(); if(view!=='cube'&&view!=='collection'&&view!=='combos'&&view!=='stats') setView('cube'); update(true); },90); });
 $('#sort').addEventListener('change',e=>{ sortKey=e.target.value; store.set('sort',sortKey); update(true); });
 let rzT; addEventListener('resize',()=>{ moveInd(); clearTimeout(rzT); rzT=setTimeout(()=>{ if(view==='upgrades'){ const y=scrollY; renderUpgrades(); scrollTo(0,y);} },200); });
-addEventListener('hashchange',()=>route());
-function route(){ const h=location.hash.slice(1); const m=/^card-(\d+)$/.exec(h); if(m){ if(openIdx==null||openIdx!==+m[1]) openCard(+m[1]); return; } if(VIEWS.includes(h)&&h!==view) setView(h,false); }
+addEventListener('hashchange',()=>route()); addEventListener('popstate',()=>route());
+function route(){ const h=CU.cur(); const m=/^card-(\d+)$/.exec(h); if(m){ if(openIdx==null||openIdx!==+m[1]) openCard(+m[1]); return; } if(VIEWS.includes(h)&&h!==view) setView(h,false); }
 
 /* ---------- boot ---------- */
 (function skeleton(){ $('#grid').innerHTML=Array.from({length:24},()=>`<div class="tile skel"><div class="card"></div><div class="meta"></div></div>`).join(''); })();
@@ -1267,9 +1278,7 @@ fetch('data.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(
   const sf=store.get('filters',null); if(sf){ for(const k of ['cat','type','cmc','eff','arch','st']) (sf[k]||[]).forEach(v=>F[k].add(v)); }
   $('#sort').value=sortKey;
   buildFilters(); buildGrid(); initCountDb();
-  const h=location.hash.slice(1);
-  setView(VIEWS.includes(h)?h:store.get('view','cube'),false);
-  route();
+  const h=CU.cur();   setView(VIEWS.includes(h)?h:'cube',false);   route();   if(location.hash&&openIdx==null){ try{history.replaceState(null,'',CU.view(view))}catch(e){} }
 }).catch(err=>{ $('#grid').innerHTML=`<div class="empty"><h3>The card data didn’t load</h3><p>Reload the page. If it keeps happening, the data file may be missing from this version.</p></div>`; console.error(err); });
 })();
 </script>

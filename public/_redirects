@@ -1,0 +1,14 @@
+# The Cube: clean URLs all load the same page (see tools/cube_patch.py)
+/cube/collection /cube/ 200
+/cube/collection/ /cube/ 200
+/cube/upgrades /cube/ 200
+/cube/upgrades/ /cube/ 200
+/cube/combos /cube/ 200
+/cube/combos/ /cube/ 200
+/cube/stats /cube/ 200
+/cube/stats/ /cube/ 200
+/cube/count /cube/ 200
+/cube/count/ /cube/ 200
+/cube/update /cube/ 200
+/cube/update/ /cube/ 200
+/cube/card/* /cube/ 200
